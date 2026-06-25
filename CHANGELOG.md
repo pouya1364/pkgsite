@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.0] - 2026-06-25
+
+Initial release. A Go client for the pkg.go.dev `v1beta` API.
+
+### Added
+- `Client` with functional options (`WithHTTPClient`, `WithBaseURL`).
+- Single-resource lookups: `Package`, `Module`.
+- Paginated endpoints with both page-by-page methods and Go 1.23 `iter.Seq2`
+  iterators: `Versions`/`VersionsIter`, `ModulePackages`/`ModulePackagesIter`,
+  `Search`/`SearchIter`, `Symbols`/`SymbolsIter`, `ImportedBy`/`ImportedByIter`.
+- `Vulnerabilities` lookup.
+- Typed errors: `APIError`, `ErrAmbiguousPath`, `ErrRateLimit`.
+- `RateLimit` parsing from response headers.
+- `mock` package providing a test double for consumer tests.
+- Integration tests behind the `integration` build tag and the
+  `PKGSITE_INTEGRATION` environment variable.
+
+[0.1.0]: https://github.com/pouya1364/pkgsite/releases/tag/v0.1.0
