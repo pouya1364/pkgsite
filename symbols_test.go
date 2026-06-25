@@ -16,7 +16,7 @@ func TestSymbolsSuccessAllFields(t *testing.T) {
 			t.Errorf("path = %q", r.URL.Path)
 		}
 		q = r.URL.Query()
-		w.Write([]byte(`{"symbols":[{"name":"Marshal","kind":"func","synopsis":"func Marshal(v any) ([]byte, error)","parent":""},{"name":"Decoder.Decode","kind":"method","synopsis":"func (dec *Decoder) Decode(v any) error","parent":"Decoder"}],"total":2}`))
+		w.Write([]byte(`{"modulePath":"std","version":"go1.22","symbols":{"items":[{"name":"Marshal","kind":"Function","synopsis":"func Marshal(v any) ([]byte, error)","parent":""},{"name":"Decoder.Decode","kind":"Method","synopsis":"func (dec *Decoder) Decode(v any) error","parent":"Decoder"}],"total":2}}`))
 	}))
 	defer srv.Close()
 
@@ -38,11 +38,11 @@ func TestSymbolsSuccessAllFields(t *testing.T) {
 	if len(page.Items) != 2 {
 		t.Fatalf("got %d symbols, want 2", len(page.Items))
 	}
-	if page.Items[0].Name != "Marshal" || page.Items[0].Kind != "func" {
+	if page.Items[0].Name != "Marshal" || page.Items[0].Kind != "Function" {
 		t.Errorf("symbol 0 = %+v", page.Items[0])
 	}
 	m := page.Items[1]
-	if m.Name != "Decoder.Decode" || m.Kind != "method" || m.Parent != "Decoder" {
+	if m.Name != "Decoder.Decode" || m.Kind != "Method" || m.Parent != "Decoder" {
 		t.Errorf("symbol 1 = %+v", m)
 	}
 }
@@ -51,7 +51,7 @@ func TestSymbolsFilterEncoding(t *testing.T) {
 	var gotRaw string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotRaw = r.URL.RawQuery
-		w.Write([]byte(`{"symbols":[]}`))
+		w.Write([]byte(`{"symbols":{"items":[]}}`))
 	}))
 	defer srv.Close()
 
@@ -72,10 +72,10 @@ func TestSymbolsIterPaginates(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Query().Get("token") {
 		case "":
-			w.Write([]byte(`{"symbols":[{"name":"A"},{"name":"B"}],"nextPageToken":"y2"}`))
+			w.Write([]byte(`{"symbols":{"items":[{"name":"A"},{"name":"B"}],"nextPageToken":"y2"}}`))
 		case "y2":
 			sawToken = true
-			w.Write([]byte(`{"symbols":[{"name":"C"}]}`))
+			w.Write([]byte(`{"symbols":{"items":[{"name":"C"}]}}`))
 		default:
 			t.Errorf("unexpected token %q", r.URL.Query().Get("token"))
 		}

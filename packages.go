@@ -18,10 +18,14 @@ type ModulePackage struct {
 	IsRedistributable bool   `json:"isRedistributable"`
 }
 
+// packagesResponse mirrors the real API shape: the paginated list is nested
+// under a "packages" object alongside the enclosing module's metadata.
 type packagesResponse struct {
-	Packages      []ModulePackage `json:"packages"`
-	Total         int             `json:"total"`
-	NextPageToken string          `json:"nextPageToken"`
+	Packages struct {
+		Items         []ModulePackage `json:"items"`
+		Total         int             `json:"total"`
+		NextPageToken string          `json:"nextPageToken"`
+	} `json:"packages"`
 }
 
 // ModulePackages returns one page of the packages within a module. Use
@@ -50,7 +54,7 @@ func (c *Client) ModulePackages(ctx context.Context, path string, opts ...ListOp
 	if err != nil {
 		return nil, c.convertError(err, resp, path)
 	}
-	return &Page[ModulePackage]{Items: r.Packages, Total: r.Total, NextPageToken: r.NextPageToken}, nil
+	return &Page[ModulePackage]{Items: r.Packages.Items, Total: r.Packages.Total, NextPageToken: r.Packages.NextPageToken}, nil
 }
 
 // ModulePackagesIter ranges over every package in the module, fetching

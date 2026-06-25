@@ -18,10 +18,14 @@ type Symbol struct {
 	Parent   string `json:"parent"` // enclosing type for methods and fields
 }
 
+// symbolsResponse mirrors the real API shape: the paginated list is nested
+// under a "symbols" object alongside the enclosing module's metadata.
 type symbolsResponse struct {
-	Symbols       []Symbol `json:"symbols"`
-	Total         int      `json:"total"`
-	NextPageToken string   `json:"nextPageToken"`
+	Symbols struct {
+		Items         []Symbol `json:"items"`
+		Total         int      `json:"total"`
+		NextPageToken string   `json:"nextPageToken"`
+	} `json:"symbols"`
 }
 
 // Symbols returns one page of the exported symbols in a package. Use SymbolsIter
@@ -62,7 +66,7 @@ func (c *Client) Symbols(ctx context.Context, path string, opts ...SymbolsOption
 	if err != nil {
 		return nil, c.convertError(err, resp, path)
 	}
-	return &Page[Symbol]{Items: r.Symbols, Total: r.Total, NextPageToken: r.NextPageToken}, nil
+	return &Page[Symbol]{Items: r.Symbols.Items, Total: r.Symbols.Total, NextPageToken: r.Symbols.NextPageToken}, nil
 }
 
 // SymbolsIter ranges over every exported symbol in the package, fetching

@@ -11,16 +11,15 @@ import (
 
 // SearchResult is one ranked hit from a search.
 type SearchResult struct {
-	PackagePath string  `json:"packagePath"`
-	ModulePath  string  `json:"modulePath"`
-	Version     string  `json:"version"`
-	Name        string  `json:"name"`
-	Synopsis    string  `json:"synopsis"`
-	Score       float64 `json:"score"`
+	PackagePath string `json:"packagePath"`
+	ModulePath  string `json:"modulePath"`
+	Version     string `json:"version"`
+	Name        string `json:"name"`
+	Synopsis    string `json:"synopsis"`
 }
 
 type searchResponse struct {
-	Results       []SearchResult `json:"results"`
+	Items         []SearchResult `json:"items"`
 	Total         int            `json:"total"`
 	NextPageToken string         `json:"nextPageToken"`
 }
@@ -58,7 +57,7 @@ func (c *Client) Search(ctx context.Context, query string, opts ...SearchOptions
 		// no ambiguous-path case to disambiguate here.
 		return nil, c.convertError(err, resp, query)
 	}
-	return &Page[SearchResult]{Items: r.Results, Total: r.Total, NextPageToken: r.NextPageToken}, nil
+	return &Page[SearchResult]{Items: r.Items, Total: r.Total, NextPageToken: r.NextPageToken}, nil
 }
 
 // SearchIter ranges over every result for the query, fetching successive pages

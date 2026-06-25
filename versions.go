@@ -11,15 +11,24 @@ import (
 	"github.com/pouya1364/pkgsite/internal/httputil"
 )
 
-// ModuleVersion is one released version of a module.
+// ModuleVersion is one released version of a module. LatestVersion reports the
+// latest version of the module, so a version is current when Version equals
+// LatestVersion; the API does not send a per-item "is latest" flag.
 type ModuleVersion struct {
-	Version    string    `json:"version"`
-	CommitTime time.Time `json:"commitTime"`
-	IsLatest   bool      `json:"isLatest"`
+	ModulePath        string    `json:"modulePath"`
+	Version           string    `json:"version"`
+	CommitTime        time.Time `json:"commitTime"`
+	IsRedistributable bool      `json:"isRedistributable"`
+	HasGoMod          bool      `json:"hasGoMod"`
+	LatestVersion     string    `json:"latestVersion"`
+	Deprecated        bool      `json:"deprecated"`
+	DeprecationReason string    `json:"deprecationReason"`
+	Retracted         bool      `json:"retracted"`
+	RetractionReason  string    `json:"retractionReason"`
 }
 
 type versionsResponse struct {
-	Versions      []ModuleVersion `json:"versions"`
+	Items         []ModuleVersion `json:"items"`
 	Total         int             `json:"total"`
 	NextPageToken string          `json:"nextPageToken"`
 }
@@ -50,7 +59,7 @@ func (c *Client) Versions(ctx context.Context, path string, opts ...VersionsOpti
 	if err != nil {
 		return nil, c.convertError(err, resp, path)
 	}
-	return &Page[ModuleVersion]{Items: r.Versions, Total: r.Total, NextPageToken: r.NextPageToken}, nil
+	return &Page[ModuleVersion]{Items: r.Items, Total: r.Total, NextPageToken: r.NextPageToken}, nil
 }
 
 // VersionsIter ranges over every version of the module, fetching successive

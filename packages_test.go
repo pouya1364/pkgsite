@@ -14,7 +14,7 @@ func TestModulePackagesSinglePageAndEmpty(t *testing.T) {
 			if r.URL.Path != "/packages/example.com/m" {
 				t.Errorf("path = %q", r.URL.Path)
 			}
-			w.Write([]byte(`{"packages":[{"path":"example.com/m/a","name":"a"},{"path":"example.com/m/b","name":"b"}],"total":2}`))
+			w.Write([]byte(`{"modulePath":"example.com/m","version":"v1.0.0","isStandardLibrary":false,"packages":{"items":[{"path":"example.com/m/a","name":"a"},{"path":"example.com/m/b","name":"b"}],"total":2}}`))
 		}))
 		defer srv.Close()
 
@@ -30,7 +30,7 @@ func TestModulePackagesSinglePageAndEmpty(t *testing.T) {
 
 	t.Run("empty", func(t *testing.T) {
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			w.Write([]byte(`{"packages":[],"total":0}`))
+			w.Write([]byte(`{"modulePath":"example.com/m","version":"v1.0.0","packages":{"items":[],"total":0}}`))
 		}))
 		defer srv.Close()
 
@@ -49,7 +49,7 @@ func TestModulePackagesFilterEncoding(t *testing.T) {
 	var gotRaw string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotRaw = r.URL.RawQuery
-		w.Write([]byte(`{"packages":[]}`))
+		w.Write([]byte(`{"packages":{"items":[]}}`))
 	}))
 	defer srv.Close()
 
@@ -68,10 +68,10 @@ func TestModulePackagesIterPaginates(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Query().Get("token") {
 		case "":
-			w.Write([]byte(`{"packages":[{"path":"example.com/m/a"}],"nextPageToken":"p2"}`))
+			w.Write([]byte(`{"packages":{"items":[{"path":"example.com/m/a"}],"nextPageToken":"p2"}}`))
 		case "p2":
 			sawToken = true
-			w.Write([]byte(`{"packages":[{"path":"example.com/m/b"}]}`))
+			w.Write([]byte(`{"packages":{"items":[{"path":"example.com/m/b"}]}}`))
 		default:
 			t.Errorf("unexpected token %q", r.URL.Query().Get("token"))
 		}

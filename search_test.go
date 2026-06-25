@@ -16,7 +16,7 @@ func TestSearchSuccessAllFields(t *testing.T) {
 			t.Errorf("path = %q", r.URL.Path)
 		}
 		q = r.URL.Query()
-		w.Write([]byte(`{"results":[{"packagePath":"github.com/x/bloom","modulePath":"github.com/x/bloom","version":"v1.2.0","name":"bloom","synopsis":"a bloom filter","score":0.97}],"total":1}`))
+		w.Write([]byte(`{"items":[{"packagePath":"github.com/x/bloom","modulePath":"github.com/x/bloom","version":"v1.2.0","name":"bloom","synopsis":"a bloom filter"}],"total":1}`))
 	}))
 	defer srv.Close()
 
@@ -33,7 +33,7 @@ func TestSearchSuccessAllFields(t *testing.T) {
 	}
 	r := page.Items[0]
 	if r.PackagePath != "github.com/x/bloom" || r.ModulePath != "github.com/x/bloom" ||
-		r.Version != "v1.2.0" || r.Name != "bloom" || r.Synopsis != "a bloom filter" || r.Score != 0.97 {
+		r.Version != "v1.2.0" || r.Name != "bloom" || r.Synopsis != "a bloom filter" {
 		t.Errorf("decoded = %+v", r)
 	}
 }
@@ -42,7 +42,7 @@ func TestSearchSymbolParam(t *testing.T) {
 	var q url.Values
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		q = r.URL.Query()
-		w.Write([]byte(`{"results":[]}`))
+		w.Write([]byte(`{"items":[]}`))
 	}))
 	defer srv.Close()
 
@@ -63,7 +63,7 @@ func TestSearchFilterEncoding(t *testing.T) {
 	var gotRaw string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotRaw = r.URL.RawQuery
-		w.Write([]byte(`{"results":[]}`))
+		w.Write([]byte(`{"items":[]}`))
 	}))
 	defer srv.Close()
 
@@ -92,10 +92,10 @@ func TestSearchIterPaginates(t *testing.T) {
 		}
 		switch r.URL.Query().Get("token") {
 		case "":
-			w.Write([]byte(`{"results":[{"packagePath":"a/x"},{"packagePath":"a/y"}],"nextPageToken":"s2"}`))
+			w.Write([]byte(`{"items":[{"packagePath":"a/x"},{"packagePath":"a/y"}],"nextPageToken":"s2"}`))
 		case "s2":
 			sawToken = true
-			w.Write([]byte(`{"results":[{"packagePath":"a/z"}]}`))
+			w.Write([]byte(`{"items":[{"packagePath":"a/z"}]}`))
 		default:
 			t.Errorf("unexpected token %q", r.URL.Query().Get("token"))
 		}

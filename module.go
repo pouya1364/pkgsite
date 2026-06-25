@@ -12,11 +12,14 @@ import (
 
 // ModuleInfo holds metadata about a single Go module.
 type ModuleInfo struct {
-	ModulePath        string    `json:"modulePath"`
+	Path              string    `json:"path"`
 	Version           string    `json:"version"`
 	CommitTime        time.Time `json:"commitTime"`
 	IsLatest          bool      `json:"isLatest"`
 	IsRedistributable bool      `json:"isRedistributable"`
+	IsStandardLibrary bool      `json:"isStandardLibrary"`
+	HasGoMod          bool      `json:"hasGoMod"`
+	RepoURL           string    `json:"repoUrl"`
 }
 
 // Module returns metadata for the module at the given module path.

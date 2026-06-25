@@ -13,7 +13,7 @@ func TestVersionsSinglePage(t *testing.T) {
 		if r.URL.Path != "/versions/example.com/m" {
 			t.Errorf("path = %q", r.URL.Path)
 		}
-		w.Write([]byte(`{"versions":[{"version":"v1.0.0"},{"version":"v1.1.0","isLatest":true}],"total":2}`))
+		w.Write([]byte(`{"items":[{"modulePath":"example.com/m","version":"v1.0.0","latestVersion":"v1.1.0","retracted":true,"retractionReason":"security"},{"modulePath":"example.com/m","version":"v1.1.0","latestVersion":"v1.1.0","hasGoMod":true}],"total":2}`))
 	}))
 	defer srv.Close()
 
@@ -28,11 +28,18 @@ func TestVersionsSinglePage(t *testing.T) {
 	if page.HasMore() {
 		t.Error("HasMore() = true for a final page")
 	}
+	old := page.Items[0]
+	if old.Version != "v1.0.0" || old.LatestVersion != "v1.1.0" || !old.Retracted || old.RetractionReason != "security" {
+		t.Errorf("version item 0 = %+v", old)
+	}
+	if cur := page.Items[1]; cur.Version != cur.LatestVersion || !cur.HasGoMod {
+		t.Errorf("version item 1 = %+v", cur)
+	}
 }
 
 func TestVersionsEmpty(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte(`{"versions":[],"total":0}`))
+		w.Write([]byte(`{"items":[],"total":0}`))
 	}))
 	defer srv.Close()
 
@@ -54,7 +61,7 @@ func TestVersionsFilterEncoding(t *testing.T) {
 		if got := r.URL.Query().Get("filter"); got != `contains(path,"google")` {
 			t.Errorf("decoded filter = %q", got)
 		}
-		w.Write([]byte(`{"versions":[]}`))
+		w.Write([]byte(`{"items":[]}`))
 	}))
 	defer srv.Close()
 
@@ -78,10 +85,10 @@ func TestVersionsIterPaginates(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Query().Get("token") {
 		case "":
-			w.Write([]byte(`{"versions":[{"version":"v1.0.0"},{"version":"v1.1.0"}],"nextPageToken":"tok2"}`))
+			w.Write([]byte(`{"items":[{"version":"v1.0.0"},{"version":"v1.1.0"}],"nextPageToken":"tok2"}`))
 		case "tok2":
 			sawToken = "tok2"
-			w.Write([]byte(`{"versions":[{"version":"v2.0.0"}],"nextPageToken":""}`))
+			w.Write([]byte(`{"items":[{"version":"v2.0.0"}],"nextPageToken":""}`))
 		default:
 			t.Errorf("unexpected token %q", r.URL.Query().Get("token"))
 		}
@@ -115,7 +122,7 @@ func TestVersionsIterStopsOnBreak(t *testing.T) {
 		if r.URL.Query().Get("token") != "" {
 			t.Error("iterator fetched a second page after an early break")
 		}
-		w.Write([]byte(`{"versions":[{"version":"v1.0.0"},{"version":"v1.1.0"}],"nextPageToken":"tok2"}`))
+		w.Write([]byte(`{"items":[{"version":"v1.0.0"},{"version":"v1.1.0"}],"nextPageToken":"tok2"}`))
 	}))
 	defer srv.Close()
 
