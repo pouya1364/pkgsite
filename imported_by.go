@@ -2,12 +2,8 @@ package pkgsite
 
 import (
 	"context"
-	"fmt"
 	"iter"
-	"net/http"
 	"net/url"
-
-	"github.com/pouya1364/pkgsite/internal/httputil"
 )
 
 // importedByResponse mirrors the real API shape: the paginated list is nested
@@ -25,34 +21,15 @@ type importedByResponse struct {
 // given package. Use ImportedByIter to range over all of them without handling
 // page tokens.
 func (c *Client) ImportedBy(ctx context.Context, path string, opts ...ImportedByOptions) (*Page[string], error) {
-	var o ImportedByOptions
-	if len(opts) > 0 {
-		o = opts[0]
-	}
-
-	u, err := url.Parse(fmt.Sprintf("%s/imported-by/%s", c.baseURL, path))
-	if err != nil {
-		return nil, err
-	}
-	q := u.Query()
-	if o.Module != "" {
-		q.Set("module", o.Module)
-	}
-	if o.Version != "" {
-		q.Set("version", o.Version)
-	}
+	o := first(opts)
+	q := url.Values{}
+	setIf(q, "module", o.Module)
+	setIf(q, "version", o.Version)
 	setListOptions(q, o.ListOptions)
-	u.RawQuery = q.Encode()
-
-	req, err := http.NewRequest(http.MethodGet, u.String(), nil)
-	if err != nil {
-		return nil, err
-	}
 
 	var r importedByResponse
-	resp, err := httputil.Do(ctx, c.http, req, &r)
-	if err != nil {
-		return nil, c.convertError(err, resp, path)
+	if err := c.get(ctx, "/imported-by/"+path, q, &r, path); err != nil {
+		return nil, err
 	}
 	return &Page[string]{Items: r.ImportedBy.Items, Total: r.ImportedBy.Total, NextPageToken: r.ImportedBy.NextPageToken}, nil
 }
@@ -61,26 +38,9 @@ func (c *Client) ImportedBy(ctx context.Context, path string, opts ...ImportedBy
 // fetching successive pages as needed. On the first error it yields the zero
 // value with that error and stops. Breaking out of the range loop stops cleanly.
 func (c *Client) ImportedByIter(ctx context.Context, path string, opts ...ImportedByOptions) iter.Seq2[string, error] {
-	var o ImportedByOptions
-	if len(opts) > 0 {
-		o = opts[0]
-	}
-	return func(yield func(string, error) bool) {
-		for {
-			page, err := c.ImportedBy(ctx, path, o)
-			if err != nil {
-				yield("", err)
-				return
-			}
-			for _, p := range page.Items {
-				if !yield(p, nil) {
-					return
-				}
-			}
-			if page.NextPageToken == "" {
-				return
-			}
-			o.Token = page.NextPageToken
-		}
-	}
+	o := first(opts)
+	return paginate(o.Token, func(token string) (*Page[string], error) {
+		o.Token = token
+		return c.ImportedBy(ctx, path, o)
+	})
 }

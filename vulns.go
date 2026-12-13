@@ -2,11 +2,7 @@ package pkgsite
 
 import (
 	"context"
-	"fmt"
-	"net/http"
 	"net/url"
-
-	"github.com/pouya1364/pkgsite/internal/httputil"
 )
 
 // Vulnerability is one entry from the Go vulnerability database affecting the
@@ -28,34 +24,15 @@ type vulnsResponse struct {
 // because vulnerability lists are short, so there is no iterator variant. The
 // common case is an empty list (no known vulnerabilities).
 func (c *Client) Vulnerabilities(ctx context.Context, path string, opts ...VulnsOptions) (*Page[Vulnerability], error) {
-	var o VulnsOptions
-	if len(opts) > 0 {
-		o = opts[0]
-	}
-
-	u, err := url.Parse(fmt.Sprintf("%s/vulns/%s", c.baseURL, path))
-	if err != nil {
-		return nil, err
-	}
-	q := u.Query()
-	if o.Module != "" {
-		q.Set("module", o.Module)
-	}
-	if o.Version != "" {
-		q.Set("version", o.Version)
-	}
+	o := first(opts)
+	q := url.Values{}
+	setIf(q, "module", o.Module)
+	setIf(q, "version", o.Version)
 	setListOptions(q, o.ListOptions)
-	u.RawQuery = q.Encode()
-
-	req, err := http.NewRequest(http.MethodGet, u.String(), nil)
-	if err != nil {
-		return nil, err
-	}
 
 	var r vulnsResponse
-	resp, err := httputil.Do(ctx, c.http, req, &r)
-	if err != nil {
-		return nil, c.convertError(err, resp, path)
+	if err := c.get(ctx, "/vulns/"+path, q, &r, path); err != nil {
+		return nil, err
 	}
 	return &Page[Vulnerability]{Items: r.Items, Total: r.Total}, nil
 }

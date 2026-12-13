@@ -140,3 +140,30 @@ func TestVersionsIterStopsOnBreak(t *testing.T) {
 		t.Errorf("yielded %d items before break, want 1", count)
 	}
 }
+
+// Ranging over the same iterator twice must restart from the first page, not
+// resume from wherever the previous range ended.
+func TestVersionsIterIsReusable(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("token") == "" {
+			w.Write([]byte(`{"items":[{"version":"v1.0.0"}],"nextPageToken":"tok2"}`))
+			return
+		}
+		w.Write([]byte(`{"items":[{"version":"v2.0.0"}]}`))
+	}))
+	defer srv.Close()
+
+	seq := NewClient(WithBaseURL(srv.URL)).VersionsIter(context.Background(), "example.com/m")
+	for run := range 2 {
+		var n int
+		for _, err := range seq {
+			if err != nil {
+				t.Fatalf("run %d: %v", run, err)
+			}
+			n++
+		}
+		if n != 2 {
+			t.Errorf("run %d yielded %d items, want 2", run, n)
+		}
+	}
+}

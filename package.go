@@ -2,12 +2,8 @@ package pkgsite
 
 import (
 	"context"
-	"fmt"
-	"net/http"
 	"net/url"
 	"time"
-
-	"github.com/pouya1364/pkgsite/internal/httputil"
 )
 
 // PackageInfo holds metadata about a single Go package.
@@ -27,32 +23,13 @@ type PackageInfo struct {
 
 // Package returns metadata for the package at the given import path.
 func (c *Client) Package(ctx context.Context, path string, opts ...PackageOptions) (*PackageInfo, error) {
-	var o PackageOptions
-	if len(opts) > 0 {
-		o = opts[0]
-	}
-
-	u, err := url.Parse(fmt.Sprintf("%s/package/%s", c.baseURL, path))
-	if err != nil {
-		return nil, err
-	}
-
-	q := u.Query()
-	if o.Module != "" {
-		q.Set("module", o.Module)
-	}
-	if o.Version != "" {
-		q.Set("version", o.Version)
-	}
-	if o.GOOS != "" {
-		q.Set("goos", o.GOOS)
-	}
-	if o.GOARCH != "" {
-		q.Set("goarch", o.GOARCH)
-	}
-	if o.Doc != "" {
-		q.Set("doc", o.Doc)
-	}
+	o := first(opts)
+	q := url.Values{}
+	setIf(q, "module", o.Module)
+	setIf(q, "version", o.Version)
+	setIf(q, "goos", o.GOOS)
+	setIf(q, "goarch", o.GOARCH)
+	setIf(q, "doc", o.Doc)
 	if o.Examples {
 		q.Set("examples", "true")
 	}
@@ -62,17 +39,10 @@ func (c *Client) Package(ctx context.Context, path string, opts ...PackageOption
 	if o.Licenses {
 		q.Set("licenses", "true")
 	}
-	u.RawQuery = q.Encode()
-
-	req, err := http.NewRequest(http.MethodGet, u.String(), nil)
-	if err != nil {
-		return nil, err
-	}
 
 	var info PackageInfo
-	resp, err := httputil.Do(ctx, c.http, req, &info)
-	if err != nil {
-		return nil, c.convertError(err, resp, path)
+	if err := c.get(ctx, "/package/"+path, q, &info, path); err != nil {
+		return nil, err
 	}
 	return &info, nil
 }

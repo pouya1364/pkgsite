@@ -20,7 +20,7 @@ module and expect to update when the upstream API moves to `v1`.
 go get github.com/pouya1364/pkgsite
 ```
 
-Requires Go 1.23 or later (the iterator methods use `iter.Seq2`).
+Requires Go 1.26 or later.
 
 ## Zero runtime dependencies
 

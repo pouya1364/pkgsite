@@ -5,6 +5,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-13
+
+### Changed
+- Minimum Go version raised from 1.23 to 1.26, the oldest Go release still
+  supported upstream.
+- Requests are built through one shared helper and iterators through one
+  generic pager, removing duplicated code across endpoints. Requests now carry
+  the caller's context from creation (`http.NewRequestWithContext`).
+
+### Fixed
+- `…Iter` sequences can be ranged over more than once. Previously a second
+  `range` resumed from the last page token instead of starting from the first
+  page.
+
 ## [0.1.0] - 2026-06-25
 
 Initial release. A Go client for the pkg.go.dev `v1beta` API.
@@ -22,4 +36,5 @@ Initial release. A Go client for the pkg.go.dev `v1beta` API.
 - Integration tests behind the `integration` build tag and the
   `PKGSITE_INTEGRATION` environment variable.
 
+[0.2.0]: https://github.com/pouya1364/pkgsite/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/pouya1364/pkgsite/releases/tag/v0.1.0

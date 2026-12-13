@@ -1,8 +1,10 @@
 package pkgsite
 
 import (
+	"context"
 	"errors"
 	"net/http"
+	"net/url"
 	"time"
 
 	"github.com/pouya1364/pkgsite/internal/httputil"
@@ -68,4 +70,36 @@ func (c *Client) convertError(err error, resp *http.Response, path string) error
 	}
 
 	return err
+}
+
+// get issues a GET for c.baseURL+endpoint with query q and decodes the JSON
+// response into dst. path is forwarded to convertError for ErrAmbiguousPath.
+func (c *Client) get(ctx context.Context, endpoint string, q url.Values, dst any, path string) error {
+	u, err := url.Parse(c.baseURL + endpoint)
+	if err != nil {
+		return err
+	}
+	u.RawQuery = q.Encode()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)
+	if err != nil {
+		return err
+	}
+	resp, err := httputil.Do(ctx, c.http, req, dst)
+	return c.convertError(err, resp, path)
+}
+
+// first returns opts[0], or the zero value when no options were passed.
+func first[T any](opts []T) T {
+	var o T
+	if len(opts) > 0 {
+		o = opts[0]
+	}
+	return o
+}
+
+// setIf sets key in q only when v is non-empty.
+func setIf(q url.Values, key, v string) {
+	if v != "" {
+		q.Set(key, v)
+	}
 }
