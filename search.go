@@ -8,11 +8,17 @@ import (
 
 // SearchResult is one ranked hit from a search.
 type SearchResult struct {
-	PackagePath string `json:"packagePath"`
-	ModulePath  string `json:"modulePath"`
-	Version     string `json:"version"`
-	Name        string `json:"name"`
-	Synopsis    string `json:"synopsis"`
+	PackagePath      string           `json:"packagePath"`
+	ModulePath       string           `json:"modulePath"`
+	Version          string           `json:"version"`
+	Synopsis         string           `json:"synopsis"`
+	ImportedByCounts ImportedByCounts `json:"importedByCounts"`
+}
+
+// ImportedByCounts is how many packages and modules import a search result.
+type ImportedByCounts struct {
+	Packages int `json:"packages"`
+	Modules  int `json:"modules"`
 }
 
 type searchResponse struct {

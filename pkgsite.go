@@ -10,7 +10,7 @@ import (
 	"github.com/pouya1364/pkgsite/internal/httputil"
 )
 
-const defaultBaseURL = "https://pkg.go.dev/v1beta"
+const defaultBaseURL = "https://pkg.go.dev/v1"
 
 // Client is a pkg.go.dev API client. The zero value is not usable; use NewClient.
 type Client struct {

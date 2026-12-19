@@ -16,6 +16,10 @@ type ModuleInfo struct {
 	IsStandardLibrary bool      `json:"isStandardLibrary"`
 	HasGoMod          bool      `json:"hasGoMod"`
 	RepoURL           string    `json:"repoUrl"`
+	Deprecated        bool      `json:"deprecated"`
+	DeprecationReason string    `json:"deprecationReason"`
+	Retracted         bool      `json:"retracted"`
+	RetractionReason  string    `json:"retractionReason"`
 }
 
 // Module returns metadata for the module at the given module path.

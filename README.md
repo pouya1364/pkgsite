@@ -7,12 +7,10 @@ gives Go tooling a typed interface to module and package metadata — search,
 version history, package and symbol listings, importers, and vulnerability
 data — instead of scraping the website.
 
-## ⚠️ API stability: `v1beta`
+## API version: `v1`
 
-This client targets the pkg.go.dev API at `https://pkg.go.dev/v1beta/`. The API
-is explicitly labelled **`v1beta`**: a stable `v1` is planned but not yet
-released, and **response shapes may change before then**. Pin a version of this
-module and expect to update when the upstream API moves to `v1`.
+This client targets the stable pkg.go.dev API at `https://pkg.go.dev/v1/`.
+Requests to the earlier `v1beta` paths are now redirected there.
 
 ## Install
 
@@ -64,6 +62,12 @@ Each example assumes a `client := pkgsite.NewClient()` and `ctx`.
 ```go
 pkg, err := client.Package(ctx, "golang.org/x/time/rate")
 // pkg.ModulePath, pkg.Version, pkg.Name, pkg.Synopsis, ...
+
+// Documentation, imports and licenses are included on request.
+pkg, err = client.Package(ctx, "golang.org/x/time/rate", pkgsite.PackageOptions{
+	Doc: "md", Imports: true, Licenses: true,
+})
+// pkg.Docs, pkg.Imports, pkg.Licenses
 ```
 
 ### Module — metadata for one module
@@ -98,7 +102,7 @@ page, err := client.Search(ctx, "rate limiter", pkgsite.SearchOptions{
 	Symbol: "Limiter", // optional: narrow to packages exporting this symbol
 })
 for _, r := range page.Items {
-	fmt.Println(r.PackagePath)
+	fmt.Println(r.PackagePath, r.ImportedByCounts.Packages)
 }
 ```
 

@@ -3,14 +3,12 @@ package pkgsite
 import (
 	"context"
 	"net/url"
-	"time"
 )
 
 // PackageInfo holds metadata about a single Go package.
 type PackageInfo struct {
 	ModulePath        string    `json:"modulePath"`
 	Version           string    `json:"version"`
-	CommitTime        time.Time `json:"commitTime"`
 	IsLatest          bool      `json:"isLatest"`
 	IsStandardLibrary bool      `json:"isStandardLibrary"`
 	GOOS              string    `json:"goos"`
@@ -19,6 +17,16 @@ type PackageInfo struct {
 	Name              string    `json:"name"`
 	Synopsis          string    `json:"synopsis"`
 	IsRedistributable bool      `json:"isRedistributable"`
+	Docs              string    `json:"docs,omitempty"`     // set when PackageOptions.Doc is given
+	Imports           []string  `json:"imports,omitempty"`  // set when PackageOptions.Imports is true
+	Licenses          []License `json:"licenses,omitempty"` // set when PackageOptions.Licenses is true
+}
+
+// License is a license file found in a package's module.
+type License struct {
+	Types    []string `json:"types"` // SPDX identifiers, such as BSD-3-Clause
+	FilePath string   `json:"filePath"`
+	Contents string   `json:"contents"`
 }
 
 // Package returns metadata for the package at the given import path.

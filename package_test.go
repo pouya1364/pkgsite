@@ -29,6 +29,29 @@ func TestPackageSuccess(t *testing.T) {
 	}
 }
 
+func TestPackageOptionalFields(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(`{"path":"golang.org/x/time/rate","docs":"package rate","imports":["context","sync"],"licenses":[{"types":["BSD-3-Clause"],"filePath":"LICENSE","contents":"Copyright"}]}`))
+	}))
+	defer srv.Close()
+
+	c := NewClient(WithBaseURL(srv.URL))
+	pkg, err := c.Package(context.Background(), "golang.org/x/time/rate", PackageOptions{Doc: "text", Imports: true, Licenses: true})
+	if err != nil {
+		t.Fatalf("Package: %v", err)
+	}
+	if pkg.Docs != "package rate" {
+		t.Errorf("Docs = %q", pkg.Docs)
+	}
+	if len(pkg.Imports) != 2 || pkg.Imports[0] != "context" || pkg.Imports[1] != "sync" {
+		t.Errorf("Imports = %q", pkg.Imports)
+	}
+	if len(pkg.Licenses) != 1 || pkg.Licenses[0].FilePath != "LICENSE" ||
+		len(pkg.Licenses[0].Types) != 1 || pkg.Licenses[0].Types[0] != "BSD-3-Clause" || pkg.Licenses[0].Contents != "Copyright" {
+		t.Errorf("Licenses = %+v", pkg.Licenses)
+	}
+}
+
 func TestPackageQueryParams(t *testing.T) {
 	var gotValues url.Values
 	var gotRaw string

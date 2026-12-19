@@ -16,7 +16,7 @@ func TestSearchSuccessAllFields(t *testing.T) {
 			t.Errorf("path = %q", r.URL.Path)
 		}
 		q = r.URL.Query()
-		w.Write([]byte(`{"items":[{"packagePath":"github.com/x/bloom","modulePath":"github.com/x/bloom","version":"v1.2.0","name":"bloom","synopsis":"a bloom filter"}],"total":1}`))
+		w.Write([]byte(`{"items":[{"packagePath":"github.com/x/bloom","modulePath":"github.com/x/bloom","version":"v1.2.0","synopsis":"a bloom filter","importedByCounts":{"packages":12,"modules":7}}],"total":1}`))
 	}))
 	defer srv.Close()
 
@@ -33,7 +33,8 @@ func TestSearchSuccessAllFields(t *testing.T) {
 	}
 	r := page.Items[0]
 	if r.PackagePath != "github.com/x/bloom" || r.ModulePath != "github.com/x/bloom" ||
-		r.Version != "v1.2.0" || r.Name != "bloom" || r.Synopsis != "a bloom filter" {
+		r.Version != "v1.2.0" || r.Synopsis != "a bloom filter" ||
+		r.ImportedByCounts != (ImportedByCounts{Packages: 12, Modules: 7}) {
 		t.Errorf("decoded = %+v", r)
 	}
 }

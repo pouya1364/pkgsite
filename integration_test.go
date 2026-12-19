@@ -93,3 +93,79 @@ func TestIntegrationVersions(t *testing.T) {
 		}
 	}
 }
+
+func TestIntegrationPackageOptionalFields(t *testing.T) {
+	c := integrationClient(t)
+	pkg, err := c.Package(integrationContext(t), "golang.org/x/time/rate", pkgsite.PackageOptions{
+		Doc: "md", Imports: true, Licenses: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if pkg.Docs == "" {
+		t.Error("Docs is empty")
+	}
+	if len(pkg.Imports) == 0 {
+		t.Error("Imports is empty")
+	}
+	if len(pkg.Licenses) == 0 || len(pkg.Licenses[0].Types) == 0 {
+		t.Errorf("Licenses = %+v", pkg.Licenses)
+	}
+}
+
+func TestIntegrationSearchImportedByCounts(t *testing.T) {
+	c := integrationClient(t)
+	page, err := c.Search(integrationContext(t), "yaml", pkgsite.SearchOptions{
+		ListOptions: pkgsite.ListOptions{Limit: 1},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(page.Items) == 0 || page.Items[0].ImportedByCounts.Packages == 0 {
+		t.Errorf("first result = %+v, want a non-zero ImportedByCounts", page.Items)
+	}
+}
+
+func TestIntegrationModulePackages(t *testing.T) {
+	c := integrationClient(t)
+	page, err := c.ModulePackages(integrationContext(t), "golang.org/x/time")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(page.Items) == 0 || page.Items[0].Path == "" {
+		t.Errorf("items = %+v", page.Items)
+	}
+}
+
+func TestIntegrationSymbols(t *testing.T) {
+	c := integrationClient(t)
+	page, err := c.Symbols(integrationContext(t), "golang.org/x/time/rate")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(page.Items) == 0 || page.Items[0].Name == "" || page.Items[0].Kind == "" {
+		t.Errorf("items = %+v", page.Items)
+	}
+}
+
+func TestIntegrationImportedBy(t *testing.T) {
+	c := integrationClient(t)
+	page, err := c.ImportedBy(integrationContext(t), "golang.org/x/time/rate")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(page.Items) == 0 || page.Total == 0 {
+		t.Errorf("page = %+v", page)
+	}
+}
+
+func TestIntegrationVulnerabilities(t *testing.T) {
+	c := integrationClient(t)
+	page, err := c.Vulnerabilities(integrationContext(t), "github.com/gin-gonic/gin", pkgsite.VulnsOptions{Version: "v1.6.0"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(page.Items) == 0 || page.Items[0].ID == "" || page.Items[0].FixedVersion == "" {
+		t.Errorf("items = %+v", page.Items)
+	}
+}

@@ -7,7 +7,7 @@ type PackageOptions struct {
 	GOOS     string
 	GOARCH   string
 	Doc      string // documentation format: text, html, md, markdown
-	Examples bool   // include examples in documentation
+	Examples bool   // include examples in documentation; requires Doc
 	Imports  bool   // include the packages this one imports
 	Licenses bool   // include license information
 }

@@ -14,7 +14,7 @@ func TestModuleSuccess(t *testing.T) {
 		if got := r.URL.Path; got != "/module/golang.org/x/time" {
 			t.Errorf("request path = %q", got)
 		}
-		w.Write([]byte(`{"path":"golang.org/x/time","version":"v0.15.0","isLatest":true,"isRedistributable":true,"isStandardLibrary":false,"hasGoMod":true,"repoUrl":"https://cs.opensource.google/go/x/time"}`))
+		w.Write([]byte(`{"path":"golang.org/x/time","version":"v0.15.0","isLatest":true,"isRedistributable":true,"isStandardLibrary":false,"hasGoMod":true,"repoUrl":"https://cs.opensource.google/go/x/time","deprecated":true,"deprecationReason":"use v2","retracted":true,"retractionReason":"broken build"}`))
 	}))
 	defer srv.Close()
 
@@ -28,6 +28,9 @@ func TestModuleSuccess(t *testing.T) {
 	}
 	if !mod.HasGoMod || mod.RepoURL != "https://cs.opensource.google/go/x/time" {
 		t.Errorf("decoded module metadata = %+v", mod)
+	}
+	if !mod.Deprecated || mod.DeprecationReason != "use v2" || !mod.Retracted || mod.RetractionReason != "broken build" {
+		t.Errorf("decoded deprecation and retraction = %+v", mod)
 	}
 }
 

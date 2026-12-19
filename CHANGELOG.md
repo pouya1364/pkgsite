@@ -5,6 +5,25 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- The client targets the stable pkg.go.dev `v1` API (`https://pkg.go.dev/v1`).
+  The `v1beta` paths now only redirect there.
+- **Breaking:** removed `PackageInfo.CommitTime` and `SearchResult.Name`. The
+  `v1` API no longer returns them, so they were always empty.
+
+### Added
+- `ModuleInfo.Deprecated`, `DeprecationReason`, `Retracted` and
+  `RetractionReason`.
+- `SearchResult.ImportedByCounts`: how many packages and modules import each
+  result.
+
+### Fixed
+- `Package` dropped the documentation, imports and licenses it asked for with
+  `PackageOptions.Doc`, `Imports` and `Licenses`. They are now returned in
+  `PackageInfo.Docs`, `Imports` and `Licenses`.
+
 ## [0.2.0] - 2026-12-13
 
 ### Changed

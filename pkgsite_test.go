@@ -31,8 +31,8 @@ func TestNewClientWithHTTPClient(t *testing.T) {
 }
 
 func TestNewClientWithBaseURL(t *testing.T) {
-	c := NewClient(WithBaseURL("http://127.0.0.1:8080/v1beta"))
-	if c.baseURL != "http://127.0.0.1:8080/v1beta" {
+	c := NewClient(WithBaseURL("http://127.0.0.1:8080/v1"))
+	if c.baseURL != "http://127.0.0.1:8080/v1" {
 		t.Errorf("baseURL = %q, want the overridden value", c.baseURL)
 	}
 }
