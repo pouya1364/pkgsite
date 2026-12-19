@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-19
 
 ### Changed
 - The client targets the stable pkg.go.dev `v1` API (`https://pkg.go.dev/v1`).
@@ -55,5 +55,6 @@ Initial release. A Go client for the pkg.go.dev `v1beta` API.
 - Integration tests behind the `integration` build tag and the
   `PKGSITE_INTEGRATION` environment variable.
 
+[1.0.0]: https://github.com/pouya1364/pkgsite/compare/v0.2.0...v1.0.0
 [0.2.0]: https://github.com/pouya1364/pkgsite/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/pouya1364/pkgsite/releases/tag/v0.1.0
